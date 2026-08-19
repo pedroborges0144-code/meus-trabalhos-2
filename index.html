@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b5cf0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Meus Trabalhos"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Meus Trabalhos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#f5f7fb;color:#182033}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:1050px;margin:auto;padding:28px 20px 50px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+h1{margin:0;font-size:30px}.sub{color:#6b7280;margin-top:5px}
+.add{border:0;background:#5b5cf0;color:white;width:48px;height:48px;border-radius:15px;font-size:30px;line-height:1;box-shadow:0 8px 20px #5b5cf033}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:white;border:1px solid #e7eaf2;border-radius:18px;padding:19px;box-shadow:0 5px 18px #1720330a}
+.card:hover{box-shadow:0 10px 25px #17203312}
+.top{display:flex;justify-content:space-between;gap:10px}.subject{font-size:13px;font-weight:700;color:#5b5cf0;text-transform:uppercase}
+.title{font-size:19px;font-weight:750;margin:7px 0 12px}.date{color:#6b7280;font-size:14px}
+.bar{height:8px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:16px 0 7px}.fill{height:100%;background:#5b5cf0;border-radius:99px}
+.progress{font-size:13px;color:#6b7280}.empty{text-align:center;padding:70px 20px;color:#7b8496;grid-column:1/-1}
+.empty strong{display:block;color:#273044;font-size:20px;margin-bottom:7px}
+.modal{position:fixed;inset:0;background:#10152666;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal.show{display:flex}.box{background:white;border-radius:22px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:24px}
+.box h2{margin:0 0 20px}.row{margin-bottom:14px}.row label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input,textarea,select{width:100%;border:1px solid #dfe3ec;border-radius:11px;padding:11px 12px;outline:none}
+textarea{min-height:90px;resize:vertical}.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.secondary,.primary{border:0;border-radius:11px;padding:11px 16px}.secondary{background:#eef1f6;color:#374151}.primary{background:#5b5cf0;color:white}
+.detail{display:none}.detail.show{display:block}.back{border:0;background:transparent;padding:0;color:#5b5cf0;font-weight:700;margin-bottom:18px}
+.detail-head{background:white;border:1px solid #e7eaf2;border-radius:20px;padding:22px;margin-bottom:16px}
+.detail h2{margin:5px 0 8px;font-size:26px}.taskbox{background:white;border:1px solid #e7eaf2;border-radius:20px;padding:20px}
+.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #eef0f4}.task:last-child{border-bottom:0}
+.task input{width:19px;height:19px}.done{text-decoration:line-through;color:#9299a8}.task button{margin-left:auto;border:0;background:transparent;color:#a0a7b5}
+.addtask{display:flex;gap:9px;margin-top:17px}.addtask input{flex:1}
+.delete{color:#dc3545!important;background:#fff0f1!important}
+@media(max-width:600px){.app{padding:20px 14px}.grid{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+<style>
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.app{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+button,.card,input,textarea,select{-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><h1>📚 Meus Trabalhos</h1><div class="sub">Organize suas tarefas escolares.</div></div>
+  <button class="add" id="newBtn" title="Adicionar trabalho">+</button>
+</header>
+
+<main id="home">
+  <div class="grid" id="cards"></div>
+</main>
+
+<section class="detail" id="detail">
+  <button class="back" id="backBtn">← Voltar para trabalhos</button>
+  <div class="detail-head">
+    <div class="subject" id="dSubject"></div>
+    <h2 id="dTitle"></h2>
+    <div class="date" id="dDate"></div>
+    <p id="dDesc"></p>
+    <div class="bar"><div class="fill" id="dFill"></div></div>
+    <div class="progress" id="dProgress"></div>
+  </div>
+  <div class="taskbox">
+    <strong>Tarefas</strong>
+    <div id="tasks"></div>
+    <div class="addtask">
+      <input id="taskInput" placeholder="Ex.: Fazer slides">
+      <button class="primary" id="addTaskBtn">Adicionar</button>
+    </div>
+  </div>
+  <div class="actions"><button class="secondary delete" id="deleteBtn">Excluir trabalho</button></div>
+</section>
+</div>
+
+<div class="modal" id="modal">
+ <div class="box">
+  <h2>Novo trabalho</h2>
+  <div class="row"><label>Nome do trabalho</label><input id="title" placeholder="Ex.: Revolução Francesa"></div>
+  <div class="row"><label>Matéria</label><input id="subject" placeholder="Ex.: História"></div>
+  <div class="row"><label>Data de entrega</label><input id="due" type="date"></div>
+  <div class="row"><label>Descrição (opcional)</label><textarea id="desc" placeholder="Escreva as instruções do trabalho..."></textarea></div>
+  <div class="actions"><button class="secondary" id="cancel">Cancelar</button><button class="primary" id="save">Adicionar trabalho</button></div>
+ </div>
+</div>
+
+<script>
+const KEY="meus_trabalhos_v1";
+let works=JSON.parse(localStorage.getItem(KEY)||"[]"), current=null;
+const $=id=>document.getElementById(id);
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(works))}
+function formatDate(v){if(!v)return"Sem data";let [y,m,d]=v.split("-");return`Entrega: ${d}/${m}/${y}`}
+function percent(w){return w.tasks.length?Math.round(w.tasks.filter(t=>t.done).length/w.tasks.length*100):0}
+function render(){
+ const cards=$("cards"); cards.innerHTML="";
+ if(!works.length){cards.innerHTML='<div class="empty"><strong>Nenhum trabalho cadastrado</strong>Clique no <b>+</b> para adicionar seu primeiro trabalho.</div>';return}
+ works.forEach(w=>{
+   let p=percent(w), urgent=w.due&&new Date(w.due+"T23:59:59")<new Date()&&!p===100;
+   const c=document.createElement("div");c.className="card";c.onclick=()=>openDetail(w.id);
+   c.innerHTML=`<div class="top"><div class="subject">${esc(w.subject||"Sem matéria")}</div><div>${p===100?"🟢":w.due&&new Date(w.due+"T23:59:59")<new Date()?"🔴":"🟡"}</div></div>
+   <div class="title">${esc(w.title)}</div><div class="date">${formatDate(w.due)}</div>
+   <div class="bar"><div class="fill" style="width:${p}%"></div></div><div class="progress">${p}% concluído • ${w.tasks.filter(t=>!t.done).length} pendente(s)</div>`;
+   cards.appendChild(c);
+ });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openDetail(id){
+ current=id;let w=works.find(x=>x.id===id);$("home").style.display="none";$("detail").classList.add("show");
+ $("dSubject").textContent=w.subject||"Sem matéria";$("dTitle").textContent=w.title;$("dDate").textContent=formatDate(w.due);$("dDesc").textContent=w.desc||"";
+ renderTasks();
+}
+function renderTasks(){
+ let w=works.find(x=>x.id===current),p=percent(w);$("dFill").style.width=p+"%";$("dProgress").textContent=p+"% concluído";
+ const el=$("tasks");el.innerHTML="";
+ if(!w.tasks.length){el.innerHTML='<p style="color:#8b93a3">Nenhuma tarefa ainda. Adicione abaixo.</p>';return}
+ w.tasks.forEach(t=>{
+  let row=document.createElement("div");row.className="task";
+  row.innerHTML=`<input type="checkbox" ${t.done?"checked":""}><span class="${t.done?"done":""}">${esc(t.text)}</span><button title="Excluir">×</button>`;
+  row.querySelector("input").onchange=e=>{t.done=e.target.checked;saveDB();renderTasks();render()};
+  row.querySelector("button").onclick=()=>{w.tasks=w.tasks.filter(x=>x.id!==t.id);saveDB();renderTasks();render()};
+  el.appendChild(row);
+ });
+}
+$("newBtn").onclick=()=>{$("modal").classList.add("show");$("title").focus()};
+$("cancel").onclick=()=>{$("modal").classList.remove("show")};
+$("save").onclick=()=>{
+ let title=$("title").value.trim(),subject=$("subject").value.trim(),due=$("due").value,desc=$("desc").value.trim();
+ if(!title){alert("Digite o nome do trabalho.");return}
+ works.push({id:Date.now(),title,subject,due,desc,tasks:[]});saveDB();render();
+ ["title","subject","due","desc"].forEach(id=>$(id).value="");$("modal").classList.remove("show");
+};
+$("backBtn").onclick=()=>{$("detail").classList.remove("show");$("home").style.display="block";current=null;render()};
+$("addTaskBtn").onclick=addTask;
+$("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask()});
+function addTask(){let v=$("taskInput").value.trim();if(!v)return;let w=works.find(x=>x.id===current);w.tasks.push({id:Date.now(),text:v,done:false});$("taskInput").value="";saveDB();renderTasks();render()}
+$("deleteBtn").onclick=()=>{if(confirm("Excluir este trabalho?")){works=works.filter(x=>x.id!==current);saveDB();$("detail").classList.remove("show");$("home").style.display="block";current=null;render()}};
+render();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
